@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Farmácia Distrital de Magude | Arquivo Público de Relatórios Mensais</title>
+<meta name="claude:search" content="Arquivo público de mapas e relatórios mensais da Farmácia Distrital de Magude, com o Depósito Distrital de Medicamentos e dez centros de saúde. Permite filtrar por unidade, tipo, mês e ano, e abrir os ficheiros. Semelhante a um repositório de documentos ou portal de relatórios.">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']},colors:{
+saude:{50:'#f0fdf9',100:'#ccfbef',200:'#99f6e0',300:'#5eead4',500:'#14b8a6',600:'#0d9488',700:'#0f766e',800:'#115e59',900:'#134e4a'},
+azulmed:{50:'#eff6ff',100:'#dbeafe',200:'#bfdbfe',600:'#2563eb',800:'#1e3a8a',900:'#172554'}}}}}
+</script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@keyframes floatSlow{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(3deg)}}
+.animate-float-slow{animation:floatSlow 6s ease-in-out infinite}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased flex flex-col min-h-screen">
+
+<div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+<header class="relative bg-gradient-to-br from-azulmed-900 via-saude-900 to-saude-800 text-white shadow-lg overflow-hidden border-b-4 border-saude-500">
+  <div class="absolute inset-0 pointer-events-none opacity-15" aria-hidden="true">
+    <svg class="absolute -right-6 -bottom-8 w-64 h-64 text-saude-200 animate-float-slow" viewBox="0 0 200 200" fill="none">
+      <rect x="65" y="20" width="70" height="22" rx="6" stroke="currentColor" stroke-width="6"/>
+      <path d="M72 42V55C55 62 48 75 48 92V165C48 176 57 185 68 185H132C143 185 152 176 152 165V92C152 75 145 62 128 55V42" stroke="currentColor" stroke-width="6"/>
+      <path d="M100 110V140M85 125H115" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+    </svg>
+    <svg class="absolute -left-6 top-6 w-44 h-44 text-saude-100" viewBox="0 0 140 140" fill="none">
+      <rect x="20" y="20" width="90" height="100" rx="12" stroke="currentColor" stroke-width="4"/>
+      <circle cx="48" cy="48" r="10" stroke="currentColor" stroke-width="3"/><circle cx="82" cy="48" r="10" stroke="currentColor" stroke-width="3"/>
+      <circle cx="48" cy="88" r="10" stroke="currentColor" stroke-width="3"/><circle cx="82" cy="88" r="10" stroke="currentColor" stroke-width="3"/>
+    </svg>
+  </div>
+  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+      <div class="flex items-start sm:items-center gap-4 sm:gap-5">
+        <div class="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/20 shrink-0">
+          <svg class="w-10 h-10 text-saude-200" viewBox="0 0 48 48" fill="none">
+            <rect x="6" y="6" width="36" height="36" rx="10" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="2.5"/>
+            <path d="M24 14V34M14 24H34" stroke="white" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span class="bg-saude-500/30 text-saude-100 border border-saude-200/30 text-xs font-semibold px-3 py-0.5 rounded-full">SDSMAS • Distrito de Magude</span>
+            <span class="bg-white/10 text-white text-xs font-medium px-2.5 py-0.5 rounded-full">Repositório Público Farmacêutico</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight">Farmácia Distrital de Magude</h1>
+          <p class="text-saude-100 text-sm sm:text-base mt-1 max-w-2xl">Arquivo Oficial de Mapas e Relatórios Mensais — Depósito Distrital de Medicamentos (DDM) e 10 Unidades Sanitárias (SDSMAS).</p>
+        </div>
+      </div>
+      <div class="relative z-20 self-start lg:self-center shrink-0">
+        <button type="button" id="btn-admin-toggle" class="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/15 hover:bg-white/25 active:scale-95 text-white border border-white/30 transition-all shadow-md">
+          <svg class="w-4 h-4 text-saude-200 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span id="admin-btn-text" class="pointer-events-none">Área do Gestor</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+  <!-- Painel do gestor -->
+  <section id="admin-panel" class="hidden mb-8 bg-white rounded-2xl shadow-lg border-2 border-saude-600 overflow-hidden">
+    <div class="bg-saude-700 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <h2 class="font-bold text-base sm:text-lg">Gestão do Arquivo Farmacêutico (Modo Administrador)</h2>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="btn-exportar" class="cursor-pointer bg-white text-saude-800 hover:bg-saude-50 font-bold text-xs sm:text-sm px-4 py-2 rounded-xl shadow-sm">Baixar Site Atualizado (.html)</button>
+        <button type="button" id="btn-sair" class="cursor-pointer bg-saude-900/60 hover:bg-saude-900 text-white text-xs sm:text-sm px-3.5 py-2 rounded-xl">Sair</button>
+      </div>
+    </div>
+    <div class="p-6">
+      <div class="bg-saude-50 border border-saude-200 rounded-xl p-3.5 mb-5 text-xs sm:text-sm text-saude-900">
+        <strong>Instruções de Publicação:</strong> escolha primeiro a Instituição (<strong>DDM</strong> ou um dos <strong>10 Centros de Saúde</strong>) para a lista de tipos se ajustar. Para publicar de forma permanente, clique em <strong>"Baixar Site Atualizado (.html)"</strong> e substitua o ficheiro no alojamento.
+      </div>
+      <form id="form-novo-relatorio" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="md:col-span-2">
+          <label for="novo-us" class="block text-xs font-bold text-slate-700 uppercase mb-1">Instituição / Unidade Sanitária *</label>
+          <select id="novo-us" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-saude-600"></select>
+        </div>
+        <div class="md:col-span-2">
+          <label for="novo-tipo" class="block text-xs font-bold text-slate-700 uppercase mb-1">Tipo de Relatório / Mapa Mensal *</label>
+          <select id="novo-tipo" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-saude-600"></select>
+        </div>
+        <div>
+          <label for="novo-mes" class="block text-xs font-bold text-slate-700 uppercase mb-1">Mês de Referência *</label>
+          <select id="novo-mes" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-saude-600"></select>
+        </div>
+        <div>
+          <label for="novo-ano" class="block text-xs font-bold text-slate-700 uppercase mb-1">Ano *</label>
+          <input type="number" id="novo-ano" required min="2020" max="2100" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-saude-600">
+        </div>
+        <div>
+          <label for="novo-formato" class="block text-xs font-bold text-slate-700 uppercase mb-1">Formato do Ficheiro *</label>
+          <select id="novo-formato" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-saude-600">
+            <option value="PDF">PDF (.pdf)</option><option value="XLSX">Excel (.xlsx)</option><option value="DOCX">Word (.docx)</option>
+          </select>
+        </div>
+        <div>
+          <label for="novo-link" class="block text-xs font-bold text-slate-700 uppercase mb-1">Link do Ficheiro (Drive/URL) *</label>
+          <input type="url" id="novo-link" required placeholder="https://drive.google.com/..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-saude-600">
+        </div>
+        <div class="md:col-span-2 lg:col-span-4">
+          <label for="novo-resumo" class="block text-xs font-bold text-slate-700 uppercase mb-1">Observações / Resumo do Documento *</label>
+          <textarea id="novo-resumo" required rows="2" placeholder="Ex: Mapa conferido sem rupturas de stock, guias assinadas ou ocorrências registadas..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-saude-600"></textarea>
+        </div>
+        <div class="md:col-span-2 lg:col-span-4 flex justify-end">
+          <button type="submit" class="cursor-pointer bg-saude-700 hover:bg-saude-800 text-white font-semibold text-sm px-6 py-2.5 rounded-xl shadow">+ Adicionar ao Arquivo</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- KPIs -->
+  <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80"><p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Documentos Arquivados</p><p id="kpi-total" class="text-2xl font-extrabold text-slate-900">0</p></div>
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80"><p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Rede Sanitária</p><p class="text-lg sm:text-xl font-extrabold text-slate-900">DDM + 10 CS</p></div>
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80"><p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Modelos de Mapas</p><p class="text-lg sm:text-xl font-extrabold text-slate-900">2 DDM • 8 CS</p></div>
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80"><p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Última Actualização</p><p id="kpi-ultima" class="text-base sm:text-lg font-bold text-slate-900 truncate">—</p></div>
+  </section>
+
+  <!-- Filtros -->
+  <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Filtrar por Instituição e Tipo de Documento</h2>
+      <button type="button" id="btn-limpar" class="cursor-pointer self-start text-xs font-semibold text-saude-700 hover:text-saude-900 bg-saude-50 hover:bg-saude-100 px-3 py-1.5 rounded-lg">Limpar Filtros</button>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-3"><label for="filtro-us" class="block text-xs font-bold text-slate-600 mb-1">Instituição / Unidade Sanitária</label>
+        <select id="filtro-us" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-saude-600"></select></div>
+      <div class="lg:col-span-4"><label for="filtro-tipo" class="block text-xs font-bold text-slate-600 mb-1">Tipo de Relatório / Mapa Mensal</label>
+        <select id="filtro-tipo" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-saude-600"></select></div>
+      <div class="lg:col-span-2"><label for="filtro-mes" class="block text-xs font-bold text-slate-600 mb-1">Mês</label>
+        <select id="filtro-mes" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-saude-600"></select></div>
+      <div class="lg:col-span-1"><label for="filtro-ano" class="block text-xs font-bold text-slate-600 mb-1">Ano</label>
+        <select id="filtro-ano" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-saude-600"></select></div>
+      <div class="lg:col-span-2"><label for="filtro-busca" class="block text-xs font-bold text-slate-600 mb-1">Pesquisar</label>
+        <input type="text" id="filtro-busca" placeholder="Ex: AL, Talões..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-saude-600"></div>
+    </div>
+  </section>
+
+  <!-- Acesso rápido -->
+  <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 mb-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Acesso Rápido: DDM & 10 Unidades Sanitárias</h3>
+      <span class="text-xs text-slate-500">Clique para filtrar instantaneamente</span>
+    </div>
+    <div id="destaque-ddm" class="mb-3"></div>
+    <div id="barra-unidades" class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2"></div>
+  </section>
+
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+    <div class="flex items-center gap-2.5">
+      <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Mapas e Relatórios Disponíveis</h3>
+      <span id="badge-filtro-ativo" class="hidden text-xs font-semibold bg-azulmed-100 text-azulmed-800 px-2.5 py-0.5 rounded-full">Filtrado</span>
+    </div>
+    <span id="contador-resultados" class="text-xs font-semibold text-slate-600 bg-slate-200/80 px-3.5 py-1.5 rounded-full self-start sm:self-auto">A mostrar 0 documentos</span>
+  </div>
+
+  <section id="grade-relatorios" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></section>
+
+  <div id="estado-vazio" class="hidden text-center py-16 px-4 bg-white rounded-2xl border border-slate-200 shadow-sm">
+    <h4 class="text-lg font-bold text-slate-800">Nenhum mapa encontrado para este filtro</h4>
+    <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Ainda não existem relatórios publicados para a combinação seleccionada.</p>
+    <button type="button" id="btn-ver-todos" class="mt-5 px-5 py-2.5 rounded-xl bg-saude-700 hover:bg-saude-800 text-white text-sm font-semibold shadow-sm">Ver Todos os Relatórios</button>
+  </div>
+</main>
+
+<footer class="bg-white border-t border-slate-200 mt-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+    <div><span class="font-bold text-slate-700">Farmácia Distrital de Magude</span> • SDSMAS Magude — DDM & 10 Unidades Sanitárias</div>
+    <div class="flex items-center gap-4"><span>Repositório Público</span><span>•</span>
+      <button type="button" id="btn-admin-footer" class="cursor-pointer text-saude-700 hover:text-saude-900 font-semibold underline">Acesso do Gestor</button></div>
+  </div>
+</footer>
+
+<!-- Modal: detalhes -->
+<div id="modal-resumo" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+  <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+    <div class="bg-gradient-to-r from-azulmed-900 to-saude-800 text-white px-6 py-4 flex items-center justify-between">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="modal-badge-us" class="bg-white text-azulmed-900 text-xs font-extrabold px-2.5 py-1 rounded-lg"></span>
+        <span id="modal-badge-periodo" class="bg-saude-600/80 text-white text-xs font-semibold px-2.5 py-1 rounded-lg border border-white/20"></span>
+      </div>
+      <button type="button" id="btn-fechar-resumo" class="cursor-pointer text-white/80 hover:text-white px-2 text-xl leading-none" aria-label="Fechar">&times;</button>
+    </div>
+    <div class="p-6">
+      <p class="text-xs font-bold uppercase tracking-wider text-saude-700 mb-1">Tipo de Documento Farmacêutico</p>
+      <h3 id="modal-titulo" class="text-lg sm:text-xl font-extrabold text-slate-900 mb-3"></h3>
+      <div class="grid grid-cols-2 gap-3 text-xs text-slate-600 bg-slate-50 p-3.5 rounded-xl border border-slate-200 mb-4">
+        <div><span class="block text-slate-400">Data de Submissão</span><strong id="modal-data" class="text-slate-800 text-sm"></strong></div>
+        <div><span class="block text-slate-400">Formato do Ficheiro</span><strong id="modal-formato" class="text-slate-800 text-sm"></strong></div>
+      </div>
+      <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Observações / Resumo do Relatório</h4>
+      <p id="modal-descricao" class="text-sm text-slate-700 leading-relaxed bg-saude-50/50 p-4 rounded-xl border border-saude-100 mb-6"></p>
+      <div class="flex flex-col sm:flex-row justify-end gap-3">
+        <button type="button" id="btn-fechar-resumo2" class="cursor-pointer px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">Fechar</button>
+        <a id="modal-btn-download" href="#" target="_blank" data-modal="1" rel="noopener noreferrer" class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-saude-700 hover:bg-saude-800 text-white text-sm font-bold shadow-sm">Abrir / Baixar Documento</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: login -->
+<div id="modal-login" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+  <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden">
+    <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+      <h3 class="font-bold text-slate-800">Área do Gestor Farmacêutico</h3>
+      <button type="button" id="btn-fechar-login" class="cursor-pointer text-slate-400 hover:text-slate-600 px-2 text-xl leading-none" aria-label="Fechar">&times;</button>
+    </div>
+    <form id="form-login-gestor" class="p-6">
+      <p class="text-xs text-slate-600 mb-4">Introduza a senha de administração para lançar ou gerir relatórios.</p>
+      <label for="senha-admin" class="block text-xs font-bold text-slate-700 uppercase mb-1">Senha de Acesso</label>
+      <input type="password" id="senha-admin" required autocomplete="current-password" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-saude-600">
+      <p id="erro-login-msg" class="hidden text-xs text-red-600 font-semibold mt-1.5">Senha incorrecta.</p>
+      <div class="flex justify-end gap-2 mt-4">
+        <button type="button" id="btn-cancelar-login" class="cursor-pointer px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancelar</button>
+        <button type="submit" class="cursor-pointer px-5 py-2 rounded-xl bg-saude-700 hover:bg-saude-800 text-white text-sm font-bold shadow-sm">Entrar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Dados (substituídos ao exportar) -->
+<script id="dados-iniciais-script">
+let relatorios = [
+{id:301,unidadeSanitaria:"Depósito Distrital de Medicamentos (DDM)",tipoRelatorio:"Mapa de Caixa (Resumo Mensal - DDM)",mes:"Novembro",ano:2026,formato:"PDF",dataSubmissao:"03/12/2026",resumo:"Mapa de Caixa consolidado do DDM de Magude, com entradas, saídas para os 10 Centros de Saúde e existências físicas em armazém.",link:"#exemplo-ddm-caixa-nov2026"},
+{id:302,unidadeSanitaria:"Depósito Distrital de Medicamentos (DDM)",tipoRelatorio:"Mapa de AL — Arteméter + Lumefantrina (DDM)",mes:"Novembro",ano:2026,formato:"XLSX",dataSubmissao:"03/12/2026",resumo:"Controlo distrital de stock e distribuição de Arteméter + Lumefantrina (AL 6x1, 6x2, 6x3 e 6x4) para todas as Unidades Sanitárias.",link:"#exemplo-ddm-al-nov2026"},
+{id:201,unidadeSanitaria:"CS Magude",tipoRelatorio:"Mapa Mensal de Informação de Anti-Retrovirais (MMIA)",mes:"Novembro",ano:2026,formato:"PDF",dataSubmissao:"04/12/2026",resumo:"Consumo mensal de esquemas TLD e pediátricos do CS Sede. Existência física conferida com o livro de registo diário.",link:"#exemplo-mmia-magude-nov2026"},
+{id:202,unidadeSanitaria:"CS Magude",tipoRelatorio:"Talões para os CS (Guias de Remessa)",mes:"Novembro",ano:2026,formato:"PDF",dataSubmissao:"04/12/2026",resumo:"Talões de recepção e guias de remessa assinadas do abastecimento mensal do DDM para o CS Magude.",link:"#exemplo-taloes-magude-nov2026"},
+{id:203,unidadeSanitaria:"CS Motaze",tipoRelatorio:"Mapa Resumo Mensal do Consumo de AL (US)",mes:"Novembro",ano:2026,formato:"PDF",dataSubmissao:"05/12/2026",resumo:"Resumo de dispensação de AL por faixa etária e peso no CS Motaze, alinhado com os casos positivos de malária.",link:"#exemplo-al-motaze-nov2026"},
+{id:204,unidadeSanitaria:"CS Facazissa",tipoRelatorio:"Relatório de Ocorrências",mes:"Novembro",ano:2026,formato:"PDF",dataSubmissao:"05/12/2026",resumo:"Ocorrências farmacêuticas no CS Facazissa (validades próximas, ajustes de inventário e cadeia de frio).",link:"#exemplo-ocorrencias-facazissa-nov2026"},
+{id:205,unidadeSanitaria:"CS Chicutso",tipoRelatorio:"Mapa Mensal de Informação de Tuberculostáticos (MMTB)",mes:"Novembro",ano:2026,formato:"PDF",dataSubmissao:"06/12/2026",resumo:"Stock e consumo de medicamentos anti-tuberculose (4DFC, 2DFC e pediátricos) no CS Chicutso.",link:"#exemplo-mmtb-chicutso-nov2026"},
+{id:206,unidadeSanitaria:"CS Moine",tipoRelatorio:"Mapa Resumo Mensal de Caixa (US)",mes:"Novembro",ano:2026,formato:"PDF",dataSubmissao:"06/12/2026",resumo:"Fecho financeiro mensal das receitas de taxa moderadora e aviamento de receitas no CS Moine, com talões de depósito.",link:"#exemplo-caixa-moine-nov2026"},
+{id:207,unidadeSanitaria:"CS Mahel",tipoRelatorio:"Requisição Externa / Balancete",mes:"Novembro",ano:2026,formato:"XLSX",dataSubmissao:"07/12/2026",resumo:"Balancete mensal e pedido de reposição de medicamentos essenciais e material médico-cirúrgico do CS Mahel.",link:"#exemplo-balancete-mahel-nov2026"},
+{id:208,unidadeSanitaria:"CS Mapulanguene",tipoRelatorio:"Talões para os CS (Guias de Remessa)",mes:"Novembro",ano:2026,formato:"PDF",dataSubmissao:"07/12/2026",resumo:"Guias de remessa e talões de medicamentos essenciais e testes rápidos recebidos no CS Mapulanguene.",link:"#exemplo-taloes-mapulanguene-nov2026"},
+{id:209,unidadeSanitaria:"CS Captine",tipoRelatorio:"Mapa Mensal de Informação de Testes Rápidos (MMIT)",mes:"Outubro",ano:2026,formato:"PDF",dataSubmissao:"04/11/2026",resumo:"Testes rápidos de diagnóstico consumidos em Outubro no Centro de Saúde de Captine.",link:"#exemplo-mmit-captine-out2026"},
+{id:210,unidadeSanitaria:"CS Panjane",tipoRelatorio:"Mapa Mensal de Informação de Anti-Retrovirais (MMIA)",mes:"Outubro",ano:2026,formato:"PDF",dataSubmissao:"05/11/2026",resumo:"Balanço mensal de ARVs e profilaxia (TPT/Cotrimoxazol) dispensados em TARV no CS Panjane.",link:"#exemplo-mmia-panjane-out2026"},
+{id:211,unidadeSanitaria:"CS Chichuco",tipoRelatorio:"Relatório de Ocorrências",mes:"Outubro",ano:2026,formato:"PDF",dataSubmissao:"05/11/2026",resumo:"Ocorrências e controlo de qualidade de medicamentos do CS Chichuco em Outubro.",link:"#exemplo-ocorrencias-chichuco-out2026"}
+];
+</script>
+
+<script>
+const DDM = "Depósito Distrital de Medicamentos (DDM)";
+const CS = ["CS Magude","CS Motaze","CS Facazissa","CS Chicutso","CS Moine","CS Mahel","CS Mapulanguene","CS Captine","CS Panjane","CS Chichuco"];
+const TIPOS_DDM = ["Mapa de Caixa (Resumo Mensal - DDM)","Mapa de AL — Arteméter + Lumefantrina (DDM)"];
+const TIPOS_CS = ["Requisição Externa / Balancete","Mapa Mensal de Informação de Testes Rápidos (MMIT)","Mapa Mensal de Informação de Tuberculostáticos (MMTB)","Mapa Mensal de Informação de Anti-Retrovirais (MMIA)","Mapa Resumo Mensal de Caixa (US)","Mapa Resumo Mensal do Consumo de AL (US)","Talões para os CS (Guias de Remessa)","Relatório de Ocorrências"];
+const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+
+// CORRECÇÃO: a senha já não está no código nem no ecrã; guarda-se apenas o hash SHA-256.
+// Para mudar a senha: gere o SHA-256 da nova senha e substitua o valor abaixo.
+const HASH_SENHA = "b5fa61220338920ceda601aa82999accb9455df474f8c7639ed71213f04b6c87";
+
+let modoAdmin = false, idPendente = null, timerExc = null;
+const $ = id => document.getElementById(id);
+
+// CORRECÇÃO: escapa texto antes de o colocar em innerHTML (evita código injectado nos campos)
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// CORRECÇÃO: só aceita links http(s) ou os links de demonstração
+const linkSeguro = l => /^(https?:\/\/|#exemplo)/i.test(l) ? l : "#";
+
+async function sha256(t){
+  if(!(window.crypto && crypto.subtle)) return null;
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+
+function toast(msg, tipo="ok"){
+  const t = document.createElement("div");
+  t.className = `${tipo==="erro"?"bg-red-600":"bg-saude-800"} text-white px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium pointer-events-auto transition-all duration-300 opacity-0 max-w-md`;
+  t.textContent = msg;
+  $("toast-container").appendChild(t);
+  requestAnimationFrame(()=>t.classList.remove("opacity-0"));
+  setTimeout(()=>{ t.classList.add("opacity-0"); setTimeout(()=>t.remove(),300); }, 3800);
+}
+
+const optsTipos = lista => lista.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join("");
+
+function preencherFormulario(){
+  $("novo-us").innerHTML = `<optgroup label="Instituição Distrital"><option value="${esc(DDM)}">Depósito Distrital de Medicamentos (DDM Magude)</option></optgroup><optgroup label="Unidades Sanitárias (10 CS)">${CS.map(c=>`<option value="${c}">${c}</option>`).join("")}</optgroup>`;
+  $("novo-us").value = CS[0];
+  $("novo-mes").innerHTML = MESES.map(m=>`<option value="${m}">${m}</option>`).join("");
+  $("novo-mes").value = MESES[new Date().getMonth()];
+  $("novo-ano").value = new Date().getFullYear();
+  tiposDoFormulario();
+}
+function tiposDoFormulario(){ $("novo-tipo").innerHTML = optsTipos($("novo-us").value===DDM ? TIPOS_DDM : TIPOS_CS); }
+
+function preencherFiltros(){
+  $("filtro-us").innerHTML = `<option value="Todas">Todas (DDM + 10 CS)</option><optgroup label="Instituição Distrital"><option value="${esc(DDM)}">${DDM}</option></optgroup><optgroup label="Unidades Sanitárias (10 CS)">${CS.map(c=>`<option value="${c}">${c}</option>`).join("")}</optgroup>`;
+  $("filtro-mes").innerHTML = `<option value="Todos">Todos os Meses</option>` + MESES.map(m=>`<option value="${m}">${m}</option>`).join("");
+  tiposDoFiltro();
+  anosDoFiltro();
+}
+function tiposDoFiltro(){
+  const us = $("filtro-us").value, sel = $("filtro-tipo"), ant = sel.value;
+  let h = `<option value="Todos">Todos os Relatórios</option>`;
+  if(us===DDM) h += `<optgroup label="Mapas Exclusivos do DDM">${optsTipos(TIPOS_DDM)}</optgroup>`;
+  else if(us!=="Todas") h += `<optgroup label="Relatórios dos Centros de Saúde">${optsTipos(TIPOS_CS)}</optgroup>`;
+  else h += `<optgroup label="DDM">${optsTipos(TIPOS_DDM)}</optgroup><optgroup label="Centros de Saúde">${optsTipos(TIPOS_CS)}</optgroup>`;
+  sel.innerHTML = h;
+  sel.value = [...sel.options].some(o=>o.value===ant) ? ant : "Todos";
+}
+function anosDoFiltro(){
+  const sel = $("filtro-ano"), ant = sel.value;
+  const anos = [...new Set(relatorios.map(r=>r.ano))].sort((a,b)=>b-a);
+  sel.innerHTML = `<option value="Todos">Todos</option>` + anos.map(a=>`<option value="${a}">${a}</option>`).join("");
+  sel.value = [...sel.options].some(o=>o.value===ant) ? ant : "Todos";
+}
+
+// Siglas e cores por tipo de mapa
+const ESTILOS = {
+ "Mapa de Caixa (Resumo Mensal - DDM)":["CAIXA DDM","bg-slate-800 text-amber-300 border-slate-700","bg-slate-800 text-amber-300"],
+ "Mapa de AL — Arteméter + Lumefantrina (DDM)":["MAPA AL • DDM","bg-slate-800 text-saude-300 border-slate-700","bg-slate-800 text-saude-300"],
+ "Requisição Externa / Balancete":["BALANCETE","bg-azulmed-50 text-azulmed-800 border-azulmed-200","bg-azulmed-100 text-azulmed-800"],
+ "Mapa Mensal de Informação de Testes Rápidos (MMIT)":["MMIT","bg-purple-50 text-purple-800 border-purple-200","bg-purple-100 text-purple-700"],
+ "Mapa Mensal de Informação de Tuberculostáticos (MMTB)":["MMTB","bg-rose-50 text-rose-800 border-rose-200","bg-rose-100 text-rose-700"],
+ "Mapa Mensal de Informação de Anti-Retrovirais (MMIA)":["MMIA","bg-saude-50 text-saude-800 border-saude-200","bg-saude-100 text-saude-700"],
+ "Mapa Resumo Mensal de Caixa (US)":["CAIXA US","bg-amber-50 text-amber-800 border-amber-200","bg-amber-100 text-amber-700"],
+ "Mapa Resumo Mensal do Consumo de AL (US)":["CONSUMO AL","bg-orange-50 text-orange-800 border-orange-200","bg-orange-100 text-orange-700"],
+ "Talões para os CS (Guias de Remessa)":["TALÕES CS","bg-indigo-50 text-indigo-800 border-indigo-200","bg-indigo-100 text-indigo-700"],
+ "Relatório de Ocorrências":["OCORRÊNCIAS","bg-red-50 text-red-800 border-red-200","bg-red-100 text-red-700"]
+};
+const estilo = t => ESTILOS[t] || ["MAPA","bg-slate-100 text-slate-700 border-slate-200","bg-slate-100 text-slate-700"];
+const ICONE = `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`;
+
+function atualizarKPIs(){
+  $("kpi-total").textContent = relatorios.length;
+  // CORRECÇÃO: a "última actualização" passa a ser o relatório mais recente por ano/mês, não o primeiro da lista
+  if(relatorios.length){
+    const r = [...relatorios].sort((a,b)=>(b.ano*12+MESES.indexOf(b.mes))-(a.ano*12+MESES.indexOf(a.mes)))[0];
+    $("kpi-ultima").textContent = `${r.mes} ${r.ano}`;
+  } else $("kpi-ultima").textContent = "—";
+}
+
+function renderBarra(base){
+  const us = $("filtro-us").value;
+  const qd = base.filter(r=>r.unidadeSanitaria===DDM).length;
+  $("destaque-ddm").innerHTML = `<button type="button" data-us="${esc(DDM)}" class="btn-us cursor-pointer w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 rounded-xl border transition-all text-white ${us===DDM?"bg-slate-900 border-slate-900 ring-2 ring-saude-500":"bg-gradient-to-r from-slate-800 to-azulmed-900 border-slate-700 hover:from-slate-900"}">
+    <span class="text-left"><span class="text-xs sm:text-sm font-extrabold block">Depósito Distrital de Medicamentos (DDM Magude)</span><span class="text-[11px] text-slate-300">Mapa de Caixa & Mapa de AL (Arteméter + Lumefantrina)</span></span>
+    <span class="text-xs font-bold px-3 py-1 rounded-full bg-saude-500/30 text-saude-100 border border-saude-300/30">${qd} ${qd===1?"mapa distrital":"mapas distritais"}</span></button>`;
+  $("barra-unidades").innerHTML = CS.map(c=>{
+    const q = base.filter(r=>r.unidadeSanitaria===c).length, ativa = us===c;
+    const cl = ativa ? "border-saude-600 bg-saude-700 text-white ring-2 ring-saude-600/30" : q>0 ? "border-saude-200 bg-saude-50/60 hover:bg-saude-100 text-saude-900" : "border-slate-200 bg-slate-50/70 hover:bg-saude-50 text-slate-700";
+    return `<button type="button" data-us="${c}" class="btn-us cursor-pointer flex flex-col items-center p-2 rounded-xl border text-center transition-all ${cl}"><span class="text-[11px] font-bold truncate w-full">${c.replace("CS ","")}</span><span class="text-[10px] mt-0.5 ${ativa?"text-white/80":q>0?"font-semibold":"text-slate-400"}">${q} ${q===1?"doc":"docs"}</span></button>`;
+  }).join("");
+}
+
+function renderRelatorios(lista){
+  const grade = $("grade-relatorios");
+  $("contador-resultados").textContent = `A mostrar ${lista.length} ${lista.length===1?"documento":"documentos"}`;
+  if(!lista.length){ grade.innerHTML=""; $("estado-vazio").classList.remove("hidden"); return; }
+  $("estado-vazio").classList.add("hidden");
+  grade.innerHTML = lista.map(r=>{
+    const [sigla,badge,icone] = estilo(r.tipoRelatorio), ddm = r.unidadeSanitaria===DDM;
+    let del = "";
+    if(modoAdmin) del = idPendente===r.id
+      ? `<button type="button" data-conf="${r.id}" class="cursor-pointer bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg animate-pulse">Confirmar?</button>`
+      : `<button type="button" data-del="${r.id}" title="Apagar este relatório" class="cursor-pointer text-red-500 hover:bg-red-50 text-xs font-bold px-2 py-1 rounded-lg">Apagar</button>`;
+    return `<article class="bg-white rounded-2xl border ${ddm?"border-slate-300 ring-1 ring-slate-200":"border-slate-200"} shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden">
+      <div class="p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-2 mb-3.5">
+          <span class="text-xs font-extrabold border px-3 py-1 rounded-lg ${ddm?"text-white bg-slate-800 border-slate-700":"text-azulmed-900 bg-azulmed-50 border-azulmed-100"}">${ddm?"DDM Magude":esc(r.unidadeSanitaria)}</span>
+          <div class="flex items-center gap-1"><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${badge}">${sigla}</span>${del}</div>
+        </div>
+        <div class="flex items-start gap-3 mb-3">
+          <div class="p-2.5 rounded-xl shrink-0 ${icone}">${ICONE}</div>
+          <div><h4 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${esc(r.tipoRelatorio)}</h4>
+          <p class="text-xs font-semibold text-saude-700 mt-0.5">Referência: ${esc(r.mes)} de ${esc(r.ano)}</p></div>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(r.resumo)}</p>
+      </div>
+      <div class="px-5 sm:px-6 py-4 bg-slate-50 border-t border-slate-100">
+        <div class="flex items-center justify-between text-xs text-slate-500 mb-3"><span>Submetido: <strong class="text-slate-700">${esc(r.dataSubmissao)}</strong></span><span class="font-bold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">${esc(r.formato)}</span></div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" data-det="${r.id}" class="cursor-pointer px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold">Ver Detalhes</button>
+          <a href="${esc(linkSeguro(r.link))}" target="_blank" rel="noopener noreferrer" class="lnk text-center px-3 py-2 rounded-xl bg-saude-700 hover:bg-saude-800 text-white text-xs font-bold">Abrir / Baixar</a>
+        </div></div></article>`;
+  }).join("");
+}
+
+function aplicarFiltros(){
+  const us=$("filtro-us").value, tipo=$("filtro-tipo").value, mes=$("filtro-mes").value, ano=$("filtro-ano").value, termo=$("filtro-busca").value.toLowerCase().trim();
+  const base = relatorios.filter(r=>
+    (tipo==="Todos"||r.tipoRelatorio===tipo) && (mes==="Todos"||r.mes===mes) && (ano==="Todos"||String(r.ano)===ano) &&
+    (r.tipoRelatorio+" "+r.unidadeSanitaria+" "+r.resumo).toLowerCase().includes(termo));
+  renderBarra(base);
+  $("badge-filtro-ativo").classList.toggle("hidden", us==="Todas"&&tipo==="Todos"&&mes==="Todos"&&ano==="Todos"&&!termo);
+  renderRelatorios(base.filter(r=>us==="Todas"||r.unidadeSanitaria===us));
+}
+function limparFiltros(){
+  $("filtro-us").value="Todas"; tiposDoFiltro();
+  ["filtro-tipo","filtro-mes","filtro-ano"].forEach(i=>$(i).value="Todos");
+  $("filtro-busca").value=""; aplicarFiltros();
+}
+
+// Modais
+function mostrar(id){ const m=$(id); m.classList.remove("hidden"); m.classList.add("flex"); }
+function esconder(id){ const m=$(id); m.classList.add("hidden"); m.classList.remove("flex"); }
+function abrirDetalhes(id){
+  const r = relatorios.find(x=>x.id===id); if(!r) return;
+  $("modal-badge-us").textContent=r.unidadeSanitaria; $("modal-badge-periodo").textContent=`${r.mes} ${r.ano}`;
+  $("modal-titulo").textContent=r.tipoRelatorio; $("modal-data").textContent=r.dataSubmissao;
+  $("modal-formato").textContent=r.formato; $("modal-descricao").textContent=r.resumo;
+  $("modal-btn-download").href = linkSeguro(r.link);
+  mostrar("modal-resumo");
+}
+function abrirLogin(){
+  if(modoAdmin){ const p=$("admin-panel"); p.classList.remove("hidden"); p.scrollIntoView({behavior:"smooth"}); return; }
+  $("erro-login-msg").classList.add("hidden"); mostrar("modal-login");
+  setTimeout(()=>$("senha-admin").focus(),50);
+}
+function fecharLogin(){ esconder("modal-login"); $("senha-admin").value=""; }
+
+async function autenticar(e){
+  e.preventDefault();
+  const h = await sha256($("senha-admin").value.trim());
+  if(h===null){ toast("O navegador não suporta a verificação segura. Abra o site por HTTPS.","erro"); return; }
+  if(h===HASH_SENHA){
+    modoAdmin=true; fecharLogin();
+    $("admin-panel").classList.remove("hidden"); $("admin-btn-text").textContent="Painel Activo";
+    aplicarFiltros(); $("admin-panel").scrollIntoView({behavior:"smooth"}); toast("Modo Administrador activado com sucesso!");
+  } else { $("erro-login-msg").classList.remove("hidden"); toast("Senha incorrecta.","erro"); }
+}
+function sairAdmin(){
+  modoAdmin=false; idPendente=null; $("admin-panel").classList.add("hidden");
+  $("admin-btn-text").textContent="Área do Gestor"; aplicarFiltros(); toast("Sessão de gestor encerrada.");
+}
+
+function adicionar(e){
+  e.preventDefault();
+  const us = $("novo-us").value, link = $("novo-link").value.trim();
+  if(!/^https?:\/\//i.test(link)){ toast("O link deve começar por http:// ou https://","erro"); return; }
+  relatorios.unshift({
+    id: Date.now(), unidadeSanitaria: us, tipoRelatorio: $("novo-tipo").value, mes: $("novo-mes").value,
+    ano: parseInt($("novo-ano").value,10), formato: $("novo-formato").value, link,
+    resumo: $("novo-resumo").value.trim(), dataSubmissao: new Date().toLocaleDateString("pt-PT")
+  });
+  $("novo-link").value=""; $("novo-resumo").value="";
+  anosDoFiltro(); atualizarKPIs(); aplicarFiltros();
+  toast("Documento adicionado! Clique em 'Baixar Site Atualizado (.html)' para guardar permanentemente.");
+}
+
+function exportar(){
+  const clone = document.documentElement.cloneNode(true);
+  clone.querySelector("#admin-panel").classList.add("hidden");
+  clone.querySelector("#admin-btn-text").textContent = "Área do Gestor";
+  clone.querySelector("#toast-container").innerHTML = "";
+  ["#grade-relatorios","#barra-unidades","#destaque-ddm"].forEach(s=>clone.querySelector(s).innerHTML="");
+  ["#modal-resumo","#modal-login"].forEach(s=>{ const m=clone.querySelector(s); m.classList.add("hidden"); m.classList.remove("flex"); });
+  // CORRECÇÃO: o carácter "<" é escapado para que texto com etiquetas não parta o ficheiro exportado
+  const json = JSON.stringify(relatorios,null,1).replace(/</g,"\\u003c");
+  clone.querySelector("#dados-iniciais-script").textContent = `\nlet relatorios = ${json};\n`;
+  const html = "<!DOCTYPE html>\n"+clone.outerHTML;
+  claude.use("downloads").then(d=>{
+    if(!d){ toast("Neste ecrã não é possível transferir o ficheiro. Abra o artefacto no navegador.","erro"); return; }
+    return d.save({filename:"index.html",data:new Blob([html],{type:"text/html;charset=utf-8"})})
+      .then(()=>toast("Ficheiro 'index.html' actualizado transferido com sucesso!"))
+      .catch(err=>{ if(err&&err.code!=="declined") toast("Não foi possível transferir o ficheiro.","erro"); });
+  });
+}
+
+function iniciar(){
+  preencherFormulario(); preencherFiltros(); atualizarKPIs(); aplicarFiltros();
+
+  ["btn-admin-toggle","btn-admin-footer"].forEach(i=>$(i).addEventListener("click",abrirLogin));
+  $("form-login-gestor").addEventListener("submit",autenticar);
+  $("btn-fechar-login").addEventListener("click",fecharLogin);
+  $("btn-cancelar-login").addEventListener("click",fecharLogin);
+  ["btn-fechar-resumo","btn-fechar-resumo2"].forEach(i=>$(i).addEventListener("click",()=>esconder("modal-resumo")));
+  $("modal-login").addEventListener("click",e=>{ if(e.target===$("modal-login")) fecharLogin(); });
+  $("modal-resumo").addEventListener("click",e=>{ if(e.target===$("modal-resumo")) esconder("modal-resumo"); });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ fecharLogin(); esconder("modal-resumo"); } });
+
+  $("btn-exportar").addEventListener("click",exportar);
+  $("btn-sair").addEventListener("click",sairAdmin);
+  $("form-novo-relatorio").addEventListener("submit",adicionar);
+  $("novo-us").addEventListener("change",tiposDoFormulario);
+
+  $("filtro-us").addEventListener("change",()=>{ tiposDoFiltro(); aplicarFiltros(); });
+  ["filtro-tipo","filtro-mes","filtro-ano"].forEach(i=>$(i).addEventListener("change",aplicarFiltros));
+  $("filtro-busca").addEventListener("input",aplicarFiltros);
+  $("btn-limpar").addEventListener("click",limparFiltros);
+  $("btn-ver-todos").addEventListener("click",limparFiltros);
+
+  // Cliques nos botões gerados dinamicamente (delegação de eventos, sem onclick inline)
+  document.addEventListener("click",e=>{
+    const t = e.target.closest("[data-us],[data-det],[data-del],[data-conf],.lnk,#modal-btn-download");
+    if(!t) return;
+    if(t.dataset.us){ const s=$("filtro-us"); s.value = s.value===t.dataset.us ? "Todas" : t.dataset.us; tiposDoFiltro(); aplicarFiltros(); }
+    else if(t.dataset.det) abrirDetalhes(Number(t.dataset.det));
+    else if(t.dataset.del){
+      idPendente = Number(t.dataset.del); aplicarFiltros();
+      clearTimeout(timerExc); timerExc = setTimeout(()=>{ idPendente=null; aplicarFiltros(); },4000);
+    } else if(t.dataset.conf){
+      clearTimeout(timerExc); idPendente=null;
+      relatorios = relatorios.filter(r=>r.id!==Number(t.dataset.conf));
+      anosDoFiltro(); atualizarKPIs(); aplicarFiltros(); toast("Relatório apagado com sucesso.");
+    } else if((t.classList.contains("lnk")||t.id==="modal-btn-download") && t.getAttribute("href").startsWith("#exemplo")){
+      e.preventDefault(); toast("Este é um link de demonstração. Na Área do Gestor, insira o link real do Google Drive ou PDF.");
+    }
+  });
+}
+document.readyState==="loading" ? document.addEventListener("DOMContentLoaded",iniciar) : iniciar();
+</script>
+</body>
+</html>
